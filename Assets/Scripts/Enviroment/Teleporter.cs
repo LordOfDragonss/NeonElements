@@ -1,6 +1,7 @@
 using Unity.VectorGraphics;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using Scene = UnityEngine.SceneManagement.Scene;
 
 public class Teleporter : MonoBehaviour
 {
@@ -11,7 +12,7 @@ public class Teleporter : MonoBehaviour
     }
 
     public Transform targetPosition;
-    public UnityEngine.SceneManagement.Scene targetScene;
+    public string targetSceneName;
 
     public TeleportType teleportType;
 
@@ -28,7 +29,7 @@ public class Teleporter : MonoBehaviour
         }
         else if (teleportType == TeleportType.Scene)
         {
-            SceneManager.LoadScene(targetScene.name);
+            SceneManager.LoadScene(targetSceneName);
         }
     }
 }
