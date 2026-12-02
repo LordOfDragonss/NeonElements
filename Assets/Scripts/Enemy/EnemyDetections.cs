@@ -1,9 +1,13 @@
+using System;
 using UnityEngine;
 
 public class EnemyDetections : MonoBehaviour
 {
     public CustomEnemyTrigger detectionTrigger;
     public CustomEnemyTrigger attackTrigger;
+    public CustomEnemyTrigger bodyTrigger;
+
+    public event Action PlayerEnteredBody;
 
     [SerializeField] private LayerMask playerDetectionLayers;
     [SerializeField] private LayerMask floorDetectionLayers;
@@ -21,6 +25,8 @@ public class EnemyDetections : MonoBehaviour
 
         attackTrigger.EnteredTrigger += OnAttackTriggerEnter;
         attackTrigger.ExitedTrigger += OnAttackTriggerExit;
+
+        bodyTrigger.EnteredTrigger += OnBodyTriggerEnter;
     }
 
     private void OnDetectionTriggerEnter(Collider2D collider)
@@ -47,9 +53,10 @@ public class EnemyDetections : MonoBehaviour
             playerInAttackRange = false;
     }
 
-    private void Update()
+    private void OnBodyTriggerEnter(Collider2D collider)
     {
-        
+        if (collider.CompareTag("Player"))
+            PlayerEnteredBody?.Invoke();
     }
 
     // This method checks if the player is within the enemy's line of sight using raycasting.
@@ -88,8 +95,7 @@ public class EnemyDetections : MonoBehaviour
             }
             else
             {
-                Debug.DrawRay(rayOrigin, direction * seeingRange, Color.yellow
-                );
+                Debug.DrawRay(rayOrigin, direction * seeingRange, Color.yellow);
             }
         }
 
@@ -146,5 +152,16 @@ public class EnemyDetections : MonoBehaviour
         Debug.DrawRay(rayOrigin, rayDirection, Color.green);
 
         return Physics2D.Raycast(rayOrigin, rayDirection, 1f, floorDetectionLayers);
+    }
+
+    private void OnDestroy()
+    {
+        detectionTrigger.EnteredTrigger -= OnDetectionTriggerEnter;
+        detectionTrigger.ExitedTrigger -= OnDetectionTriggerExit;
+
+        attackTrigger.EnteredTrigger -= OnAttackTriggerEnter;
+        attackTrigger.ExitedTrigger -= OnAttackTriggerExit;
+
+        bodyTrigger.EnteredTrigger -= OnBodyTriggerEnter;
     }
 }

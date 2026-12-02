@@ -1,9 +1,12 @@
+using System;
 using UnityEngine;
 
 public class Enemy : MonoBehaviour
 {
     private GameObject player;
+    private EnemyDetections enemyDetections;
     public HealthSystem healthSystem;
+    private HealthSystem playerHealthSystem;
     public EnemyStateMachine stateMachine;
 
     public AbilityType EnemyType;
@@ -14,11 +17,18 @@ public class Enemy : MonoBehaviour
     public bool IsImmune { get; set; }
     public bool IsAttackBlocked { get; set; }
 
+    private void OnEnable() { enemyDetections.PlayerEnteredBody += HandlePlayerEntered; }
+    private void OnDisable() { enemyDetections.PlayerEnteredBody -= HandlePlayerEntered; }
+
     private void Awake()
     {
         player = GameObject.FindGameObjectWithTag("Player");
+
+        enemyDetections = GetComponent<EnemyDetections>();
         healthSystem = GetComponent<HealthSystem>();
         stateMachine = GetComponent<EnemyStateMachine>();
+
+        playerHealthSystem = player.GetComponent<HealthSystem>();
     }
 
     void Start()
@@ -56,5 +66,10 @@ public class Enemy : MonoBehaviour
 
         if (healthSystem.currentHealth <= 0)
             stateMachine.enemyState = EnemyStateMachine.EnemyState.Death;
+    }
+
+    private void HandlePlayerEntered()
+    {
+        playerHealthSystem.TakeDamage(1);
     }
 }
