@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.Windows;
 
-public class PlayerController : MonoBehaviour,ISlowable
+public class PlayerController : MonoBehaviour, ISlowable
 {
     public float Movementspeed;
     private float currentSpeedMultiplier = 1f;
@@ -18,6 +18,7 @@ public class PlayerController : MonoBehaviour,ISlowable
     Rigidbody2D rb;
     Vector3 moveinput;
     public LayerMask floorLayers;
+    public LayerMask specialFloorLayers;
     public Animator animator;
     public GameObject Sprite;
     public PlayerAttack playerAttack;
@@ -41,9 +42,10 @@ public class PlayerController : MonoBehaviour,ISlowable
         ExtraJumpsRemaining = TotalExtraJumps;
     }
 
+
     private void Update()
     {
-        if (isCharmed && charmSource != null) 
+        if (isCharmed && charmSource != null)
         {
             float xVelocity;
             float dx = charmSource.position.x - transform.position.x;
@@ -51,7 +53,19 @@ public class PlayerController : MonoBehaviour,ISlowable
 
             rb.linearVelocity = new Vector2(xVelocity, rb.linearVelocity.y);
         }
-        else rb.linearVelocity = (new Vector2(moveinput.x * Movementspeed * currentSpeedMultiplier, rb.linearVelocity.y));
+        if (IsOnSpecialFloor())
+        {
+            if (moveinput.x != 0)
+            {
+                rb.linearVelocity = new Vector2( moveinput.x * Movementspeed * currentSpeedMultiplier,rb.linearVelocity.y
+                );
+            }
+        }
+        else
+        {
+            rb.linearVelocity = new Vector2(moveinput.x * Movementspeed * currentSpeedMultiplier, rb.linearVelocity.y);
+        }
+
 
         if (animator != null)
         {
@@ -63,8 +77,7 @@ public class PlayerController : MonoBehaviour,ISlowable
         }
         if (Sprite != null)
         {
-            float yRotation = lastDirection < 0 ? 180f : 0f;
-            Sprite.transform.rotation = Quaternion.Euler(Sprite.transform.rotation.x, yRotation, Sprite.transform.rotation.z);
+            Sprite.transform.localScale = new Vector3(lastDirection, 1, 1);
         }
         if (isOnGround())
         {
@@ -72,12 +85,20 @@ public class PlayerController : MonoBehaviour,ISlowable
         }
         CheckBounds();
 
-        if(healthSystem.currentHealth == 0)//temp player death
+        if (healthSystem.currentHealth == 0)//temp player death
         {
             Scene scene = SceneManager.GetActiveScene();
             SceneManager.LoadScene(scene.name);
             AudioManager.instance.Play("ReturnByDeath");
         }
+    }
+
+    public void Knockback(float Force, Vector3 opposingForce)
+    {
+        Vector2 direction = (transform.position - opposingForce).normalized;
+        Vector2 knockbackForce = direction * Force;
+        rb.linearVelocity = Vector2.zero; // Reset current velocity before applying knockback
+        rb.AddForce(knockbackForce, ForceMode2D.Impulse);
     }
 
 
@@ -132,6 +153,16 @@ public class PlayerController : MonoBehaviour,ISlowable
         return Physics2D.Raycast(transform.position, Vector2.down, groundCheckDistance, floorLayers) ||
                Physics2D.Raycast(transform.position + new Vector3(0.5f, 0, 0), Vector2.down, groundCheckDistance, floorLayers) ||
                Physics2D.Raycast(transform.position + new Vector3(-0.5f, 0, 0), Vector2.down, groundCheckDistance, floorLayers);
+    }
+
+    private bool IsOnSpecialFloor()
+    {
+        return Physics2D.Raycast(
+            transform.position,
+            Vector2.down,
+            groundCheckDistance,
+            specialFloorLayers
+        );
     }
 
     private void OnDrawGizmosSelected()
