@@ -53,20 +53,20 @@ public class PlayerController : MonoBehaviour, ISlowable
 
             rb.linearVelocity = new Vector2(xVelocity, rb.linearVelocity.y);
         }
-        if (IsOnSpecialFloor())
-        {
-            if (moveinput.x != 0)
-            {
-                rb.linearVelocity = new Vector2( moveinput.x * Movementspeed * currentSpeedMultiplier,rb.linearVelocity.y
-                );
-            }
-        }
         else
         {
-            rb.linearVelocity = new Vector2(moveinput.x * Movementspeed * currentSpeedMultiplier, rb.linearVelocity.y);
+            if (IsOnSpecialFloor())
+            {
+                if (moveinput.x != 0)
+                {
+                    rb.linearVelocity = new Vector2(moveinput.x * Movementspeed * currentSpeedMultiplier, rb.linearVelocity.y
+                    );
+                }
+            }
+            else
+                rb.linearVelocity = new Vector2(moveinput.x * Movementspeed * currentSpeedMultiplier, rb.linearVelocity.y);
         }
-
-
+       
         if (animator != null)
         {
             animator.SetBool("Walking", rb.linearVelocityX != 0);
