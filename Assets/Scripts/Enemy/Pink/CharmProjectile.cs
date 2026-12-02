@@ -41,7 +41,6 @@ public class CharmProjectile : MonoBehaviour
                 playerController.OnCharmed(origin, 2f);
 
             Destroy(gameObject);
-
         }
 
         if (collision.CompareTag("Enemy") && projectileOwner != collision.tag)
@@ -52,7 +51,6 @@ public class CharmProjectile : MonoBehaviour
                 playerController.OnCharmed(origin, 2f);
 
             Destroy(gameObject);
-
         }
 
         else if (collision.CompareTag("Terain"))

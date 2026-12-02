@@ -736,6 +736,9 @@ MonoBehaviour:
   Sprite: {fileID: 3345703262309095308}
   playerAttack: {fileID: 9053441817712473130}
   healthSystem: {fileID: 237938384658716432}
+  lastDirection: 1
+  charmedSpeed: 1.5
+  charmStopDistance: 0.5
 --- !u!114 &9053441817712473130
 MonoBehaviour:
   m_ObjectHideFlags: 0

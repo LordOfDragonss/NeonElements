@@ -1,3 +1,4 @@
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class EnemyStateMachine : MonoBehaviour
@@ -12,18 +13,23 @@ public class EnemyStateMachine : MonoBehaviour
         Death
     }
 
+    [Header("Enemy States")]
+    public EnemyState enemyState;
+    [SerializeField] private bool startIdleState;
+    [SerializeField] private bool canChase = true;
+
     [Header("Roaming")]
     [SerializeField] private float maxRoamingDistance = 5f;
     [SerializeField] private float minimalDistanceRoamed = 2f;
 
     [Header("Jumping")]
     [SerializeField] private float jumpHeightDifference = 3.5f;
-
-    public EnemyState enemyState;
+    [SerializeField] private bool canJump;
 
     private Enemy enemy;
     private EnemyMovement enemyMovement;
     private EnemyDetections enemyDetections;
+    private HealthSystem healthSystem;
 
     private Transform player;
 
@@ -32,15 +38,12 @@ public class EnemyStateMachine : MonoBehaviour
 
     private bool jumpStarted = false;
 
-    [SerializeField] private bool startIdleState;
-    [SerializeField] private bool canChase = true;
-    [SerializeField] private bool canJump;
-
     private void Awake()
     {
         enemyMovement = GetComponent<EnemyMovement>();
         enemyDetections = GetComponent<EnemyDetections>();
         enemy = GetComponent<Enemy>();
+        healthSystem = GetComponent<HealthSystem>();
     }
 
     private void Start()
@@ -84,15 +87,15 @@ public class EnemyStateMachine : MonoBehaviour
     private void Idle()
     {
         if (enemyDetections.IsPlayerSeen() && canChase)
-        {
             enemyState = EnemyState.Chasing;
-        }
+
 
         if (enemyDetections.playerInAttackRange)
-        {
             enemyState = EnemyState.Attacking;
-            return;
-        }
+
+        // When enemy is idle and agains a wall, turn around
+        if (enemyDetections.EnemyCollidesWithWall())
+            enemyMovement.FaceDirection(enemy.transform.localScale.x * -1);
     }
 
     private void Roaming()
@@ -138,7 +141,7 @@ public class EnemyStateMachine : MonoBehaviour
             return;
         }
 
-        if (canJump) 
+        if (canJump)
         {
             // Jumping logic
             float yDifference = Mathf.Abs(player.position.y - transform.position.y);
@@ -151,8 +154,8 @@ public class EnemyStateMachine : MonoBehaviour
             }
         }
 
-        // Collision with wall makes Idle enemies that can chase get stuck against the wall and not chase (maybe let them follow the player with there eyes but not movement, then they can still turn around): FIX MS
-        if (enemyDetections.IsGroundAhead() && !enemyDetections.EnemyCollidesWithEnemy() && !enemyDetections.EnemyCollidesWithWall())
+        // Check conditions to see if enemy is allout to move
+        if (enemyDetections.IsGroundAhead() && !enemyDetections.EnemyCollidesWithEnemy() && (!enemyDetections.EnemyCollidesWithWall()))
             enemyMovement.MoveTo(player.position);
         else
             enemyMovement.StopMoving();
@@ -187,11 +190,12 @@ public class EnemyStateMachine : MonoBehaviour
 
     private void Attacking()
     {
+        if (enemy.IsBusy) return;
         enemyMovement.StopMoving();
 
         if (!enemyDetections.playerInAttackRange)
         {
-            enemyState = canChase ? EnemyState.Chasing: EnemyState.Idle;
+            enemyState = canChase ? EnemyState.Chasing : EnemyState.Idle;
             return;
         }
 
@@ -200,7 +204,7 @@ public class EnemyStateMachine : MonoBehaviour
 
     private void Death()
     {
-
+        Destroy(gameObject);
     }
 
     private void StartRoaming()
@@ -221,4 +225,6 @@ public class EnemyStateMachine : MonoBehaviour
 
         return target;
     }
+
+
 }

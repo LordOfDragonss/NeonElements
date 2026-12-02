@@ -69,7 +69,7 @@ public class EnemyMovement : MonoBehaviour, ISlowable
         rb.linearVelocity = new Vector2(0, rb.linearVelocity.y);
     }
 
-    private void FaceDirection(float direction) 
+    public void FaceDirection(float direction) 
     {
         if (direction == 0)
             return;
@@ -78,6 +78,8 @@ public class EnemyMovement : MonoBehaviour, ISlowable
             Mathf.Abs(transform.localScale.x) * direction, 
             transform.localScale.y, 
             transform.localScale.z);
+
+        float test = Mathf.Abs(transform.localScale.x) * direction;
     }
 
     public void Jump(Vector2 target)
