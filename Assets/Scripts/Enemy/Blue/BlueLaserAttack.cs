@@ -31,15 +31,11 @@ public class BlueLaserAttack : MonoBehaviour
     public void UpdateLaserDirection()
     {
 
-        laserDirection = transform.localPosition + (Vector3.right * direction * BeamMaxDistance);
-        //Debug.Log("Laser direction " + laserDirection);
-        //Debug.Log("direction " + direction);
+        laserDirection = transform.localPosition + (Vector3.right * BeamMaxDistance);
     }
 
     public void SpawnLaser()
     {
-        Debug.Log("FIRING MY LASOR!");
-
         if (!firing)
             StartCoroutine(Laser());
     }
@@ -64,8 +60,8 @@ public class BlueLaserAttack : MonoBehaviour
 
     public void CastRay()
     {
-        Vector2 direction = (laserDirection - transform.localPosition).normalized;
-        RaycastHit2D blockingHit = Physics2D.Raycast(transform.localPosition, direction, BeamMaxDistance, blockinglayers);
+        Vector2 raydirection = (laserDirection - transform.localPosition).normalized;
+        RaycastHit2D blockingHit = Physics2D.Raycast(transform.localPosition, raydirection, BeamMaxDistance, blockinglayers);
 
         if (blockingHit)
         {
@@ -74,11 +70,13 @@ public class BlueLaserAttack : MonoBehaviour
         else
         {
             UpdateLaserPosition(transform.localPosition, laserDirection);
-            Debug.Log("defaulting");
         }
         Vector2 laserEnd = blockingHit? blockingHit.point: laserDirection;
 
-        RaycastHit2D targetHit = Physics2D.Raycast(transform.position, direction,Vector2.Distance(transform.position, laserEnd), targetLayers);
+        Vector3 slowRaydirection = transform.right * direction;
+        Debug.DrawLine(transform.position, transform.position +slowRaydirection);
+
+        RaycastHit2D targetHit = Physics2D.Raycast(transform.position, slowRaydirection, Vector2.Distance(transform.position, laserEnd), targetLayers);
 
         if (targetHit)
         {
